@@ -10119,7 +10119,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     if(S.evt){renderEvt(res);return;}
     var isCmp=!!(S.fix&&S.fix.c==='liga');
     $('tmHead').innerHTML='<div class="cr">'+cmpIcon(t)+'</div><div class="nm">'+esc(cmpName())+'<small>'+(res?'Resultados':'Partidos')+'</small></div>'+(isCmp?'<div class="cmpTag">COMPETICIÓN</div>':'');
-    var w=res?(S.week||1)-1:(S.week||1);if(res){var rw0=((sv0()||{}).res||[]).reduce(function(m,e){return e.w>m?e.w:m;},0);if(rw0)w=rw0;}var L=jornadaOf(t,w),h='',sv=(S.slot>=0&&saves[S.slot])?saves[S.slot]:null,rr=(sv&&sv.res)||[];
+    var w=res?(S.week||1)-1:((S.fix&&S.fix.w!=null&&S.fix.w>=(S.week||1))?S.fix.w:(S.week||1));if(res){var rw0=((sv0()||{}).res||[]).reduce(function(m,e){return e.w>m?e.w:m;},0);if(rw0)w=rw0;}var L=jornadaOf(t,w),h='',sv=(S.slot>=0&&saves[S.slot])?saves[S.slot]:null,rr=(sv&&sv.res)||[];
     if(!L.length)h='<div class="pend" style="margin-top:40px">Sin partidos en esta jornada</div>';
     L.forEach(function(m){
       var sc=null;
