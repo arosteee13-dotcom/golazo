@@ -5773,9 +5773,12 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     if(m&&!l.length){l=[{id:'b1',name:'Base importada',paises:m.paises,clubes:m.clubes}];bkSave(l);bkSetAct('b1');}
     var a=bkAct(),inUse='';try{inUse=localStorage.getItem('golazo_pack')==='importada'?a:'';}catch(e){}
     var h='<div class="bk'+(!inUse?' on':'')+'"><div class="st">'+stars(4,18)+'</div><div class="n">JUGADORES FICTICIOS</div><div class="i">Nombres y jugadores inventados</div><div class="by">by Golazo</div></div>';
-    h+=l.map(function(b){return '<div class="bk'+(b.id===inUse?' on':'')+'" data-id="'+edEsc(b.id)+'"><div class="st">'+stars(5,18)+'</div><div class="n">'+edEsc(b.name)+'</div><div class="i">'+b.paises+' países · '+b.clubes+' clubes</div><div class="bt"><div data-a="imp">IMPORTAR</div><div data-a="exp">EXPORTAR</div><div data-a="edit">EDITAR</div><div data-a="del" class="x">ELIMINAR</div></div></div>';}).join('');
+    h+=l.map(function(b){return '<div class="bk'+(b.id===inUse?' on':'')+'" data-id="'+edEsc(b.id)+'"><div class="st">'+stars(5,18)+'</div><div class="n">'+edEsc(b.name)+'</div><div class="i">'+b.paises+' países · '+b.clubes+' clubes'+(b.gh?' · GitHub'+(b.ghAt?' ('+ghFecha(b.ghAt)+')':''):'')+'</div><div class="bt"><div data-a="imp">IMPORTAR</div><div data-a="exp">'+(b.gh?'EXPORTAR A GITHUB':'EXPORTAR')+'</div><div data-a="edit">EDITAR</div><div data-a="del" class="x">ELIMINAR</div></div></div>';}).join('');
+    h+='<div class="bk add" data-a="gh" style="height:auto;padding:18px 0 16px"><div class="pl" style="margin-top:0"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></div><div class="n">ACTUALIZAR DESDE GITHUB</div><div class="i">Descarga la base real y la guarda en el móvil</div></div>';
     h+='<div class="bk add" data-a="new"><div class="pl">+</div><div class="n">AÑADIR BASE</div><div class="i">Importa otro archivo</div></div>';
+    var sp=[],pn=$('bkL');while(pn){sp.push([pn,pn.scrollTop]);pn=pn.parentNode;}
     $('bkL').innerHTML=h;
+    sp.forEach(function(x){try{x[0].scrollTop=x[1];}catch(e){}});
   }
   /* Varias bases: la activa vive en las claves db/imp; las demás, aparcadas en db:ID / imp:ID. */
   var BK={tgt:null};
@@ -5802,6 +5805,46 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
       e.paises=o.meta.paises;e.clubes=o.meta.clubes;bkSave(l);
       if(live){bkSetAct(t);ED.db=null;}
       return live;
+    });
+  }
+  /* ===== Base enlazada a GitHub (descarga manual, guardada en el móvil para uso sin conexión) ===== */
+  var GH_URL='https://raw.githubusercontent.com/arosteee13-dotcom/golazo/main/golazo-base-datos-real.json',GH_BUSY=false;
+  function ghSig(t){var h=5381,i;for(i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+(h>>>0).toString(36);}
+  function ghFecha(ts){var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+  function ghUpdate(){
+    if(GH_BUSY)return;GH_BUSY=true;
+    var stage='net',ent=bkList().filter(function(x){return x.gh;})[0];
+    var done=function(m){GH_BUSY=false;if(m)ajMsg(m);};
+    if(navigator.onLine===false){done(ent?'Sin conexión. Se usa la última base descargada.':'Sin conexión y aún no hay base de GitHub guardada.');return;}
+    ajMsg('Descargando base de GitHub...');
+    fetch(GH_URL,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.text();}).then(function(txt){
+      stage='proc';
+      if(txt.slice(0,300).indexOf('golazo-db')<0)throw new Error('fmt');
+      var sig=ghSig(txt);
+      if(ent&&ent.ghSig===sig){done('Ya tienes la última versión de GitHub.');return;}
+      var curP=ent?idbP('get',ent.id===bkAct()?'db':'db:'+ent.id,null):Promise.resolve(null);
+      return curP.then(function(cur){
+        if(ent&&cur&&ghSig(cur)!==ent.ghSig&&!confirm('Tu base tiene cambios locales. ¿Reemplazarlos con la de GitHub?')){done('Actualización cancelada. Se mantienen tus cambios.');return;}
+        ajMsg('Procesando clubes y jugadores...');
+        return new Promise(function(ok){setTimeout(ok,60);}).then(function(){
+          var o=impConvertDB(JSON.parse(txt)),tgt='new';
+          if(ent){
+            if(saves.some(function(s){return s&&s.bid===ent.id;})){
+              var l=bkList(),e0=l.filter(function(x){return x.id===ent.id;})[0];
+              if(e0){e0.gh=false;e0.name=e0.name+' (anterior)';bkSave(l);}
+            }else tgt=ent.id;
+          }
+          return bkStore(tgt,txt,o,'Base GitHub').then(function(live){
+            var id=tgt==='new'?bkAct():tgt,l2=bkList(),e=l2.filter(function(x){return x.id===id;})[0];
+            if(e){e.gh=true;e.ghSig=sig;e.ghAt=Date.now();bkSave(l2);}
+            if(live){try{localStorage.setItem('golazo_pack','importada');}catch(er){}ajMsg('Base actualizada. Reiniciando...');setTimeout(function(){location.reload();},700);}
+            else{done('Base actualizada.');ajRender();}
+          });
+        });
+      });
+    }).catch(function(e){
+      var m=e&&e.message;
+      done(m==='fmt'?'El archivo de GitHub no tiene el formato esperado.':stage==='net'?(ent?'No se pudo descargar. Se usa la última base guardada.':'No se pudo descargar la base de GitHub.'):'Error al procesar: '+m);
     });
   }
   function ajMsg(t){$('ajS').textContent=t;}
@@ -5833,6 +5876,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     while(t&&t!==this){if(t.getAttribute&&t.getAttribute('data-a')){a=t.getAttribute('data-a');break;}t=t.parentNode;}
     if(!a)return;
     var card=t.closest('[data-id]'),id=card?card.getAttribute('data-id'):null,l=bkList(),ent=l.filter(function(x){return x.id===id;})[0];
+    if(a==='gh'){ghUpdate();return;}
     if(a==='new'||a==='imp'){BK.tgt=a==='new'?'new':id;$('impF').value='';$('impF').click();return;}
     if(!id||!ent)return;
     if(a==='exp'){
@@ -6397,7 +6441,9 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     return null;
   }
   function openSave(i){
-    var sv=saves[i];lgApply(sv&&sv.lg);var f=findClub(sv);
+    var sv=saves[i];
+    if(sv&&sv.bid&&sv.pack==='importada'&&sv.bid!==bkAct()&&bkList().some(function(b){return b.id===sv.bid;})){bkActivate(sv.bid).then(function(){try{localStorage.setItem('golazo_pack','importada');localStorage.setItem('golazo_open',String(i));}catch(e){}location.reload();});return;}
+    lgApply(sv&&sv.lg);var f=findClub(sv);
     if(!f){
       var want=sv.pack||(IMPON?'ficticios':'importada'),tried=null;try{tried=localStorage.getItem('golazo_try');}catch(e){}
       if(want!==(IMPON?'importada':'ficticios')&&!tried){try{localStorage.setItem('golazo_pack',want);localStorage.setItem('golazo_open',String(i));localStorage.setItem('golazo_try','1');}catch(e){}location.reload();return;}
@@ -6879,7 +6925,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
   function startCareer(t){
     if(!t)return;
     if(t.cost>S.bux){toast('No tienes suficientes Bux');return;}
-    if(S.slot>=0){saves[S.slot]={club:t.name,ci:S.country,pack:IMPON?'importada':'ficticios',color:t.color||'#25b5c5',year:1,season:'2026/27',week:1,lg:lgSnap()};persist();}
+    if(S.slot>=0){saves[S.slot]={club:t.name,ci:S.country,pack:IMPON?'importada':'ficticios',bid:IMPON?bkAct():'',color:t.color||'#25b5c5',year:1,season:'2026/27',week:1,lg:lgSnap()};persist();}
     if(t.sq){if(!t.sq.xi0)t.sq.xi0=t.sq.xi.slice();t.sq.tac=null;t.sq.dors=null;t.sq.yel={};t.sq.susp={};t.sq.fit={};t.sq.trn=null;t.sq.cantl=null;t.sq.can=null;t.sq.xi=t.sq.xi0.slice();}
     S.career=t;S.seen=0;S.offFor=null;S.money=null;S.loans=[];S.kit=0;S.week=1;S.oj=null;S.hubKeep=0;S.hubSL=0;S.hubTab=0;
     startLoans(t);
