@@ -943,7 +943,21 @@ html,body{width:100%;height:100%;background:#020726;overflow:hidden;font-family:
 #mfich .pm .hd{position:absolute;left:15px;top:0;width:190px;height:190px}
 #mfich .pm .hd svg{width:190px;height:190px}
 #mfich .arms{left:0;top:0;animation:mfUp .5s 1.3s both}
+#hg .cd[data-hub="Noticias & Fichajes"] .cbd *{white-space:normal!important;font-size:16px}
 #dsPrev.mini svg{width:250px;height:250px}
+#ocards:has(.job){top:180px;height:340px}
+#dirm{position:absolute;inset:0;z-index:75;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);text-align:center}
+#dirm.on{display:flex;animation:fdIn .3s both}
+#dirm .bx{position:relative;width:360px;background:linear-gradient(90deg,#f8f8f8,#d2d2d6);border-radius:10px;padding:46px 24px 22px;color:#111}
+#dirm .mano{position:absolute;left:150px;top:-40px}
+#dirm h3{margin:0 0 10px;font-size:24px}
+#dirm p{margin:0 0 18px;font-size:19px;line-height:25px}
+#dirm .si{width:50px;height:50px;border:0;border-radius:6px;background:linear-gradient(135deg,#1f4a9e,#3a2a70);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#dirm .si svg{width:30px;height:24px}
+.oc.job{height:205px;margin-top:36px}
+
+.oc.job .ob{position:absolute;left:0;right:0;top:213px;height:62px;box-sizing:border-box;padding:6px 8px;background:#1f1060;color:#fff;border-radius:6px;font-size:14px;line-height:17px;text-align:center}
+.oc.job .ob small{display:block;font-size:11px;color:#f4d03f;letter-spacing:1px}
 #dsPrev.mini{width:250px;height:250px}
 .misIn{display:flex;flex-direction:column;gap:10px;margin-top:12px;width:250px}
 .misIn input{height:44px;border:0;border-radius:6px;padding:0 12px;font-size:20px;box-sizing:border-box;width:100%;user-select:text;-webkit-user-select:text}
@@ -1689,7 +1703,7 @@ html,body{width:100%;height:100%;background:#020726;overflow:hidden;font-family:
 <section id="rs" class="screen sub"><div id="rsBody"></div></section>
 <section id="ln" class="screen sub"><div id="lnBody"></div></section>
 <div id="kitb"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3c-.5 1.8-2 3-4 3S8.500 4.800 8 3z"/></svg></div>
-<section id="dis" class="screen sub"><div id="dsBody"></div></section><section id="ajus" class="screen sub"><div class="card"><div id="bkL"></div><p id="ajS" class="ajs"></p><input type="file" id="impF" multiple style="display:none"></div></section><section id="dbed" class="screen sub"><div id="edT"><div class="e_eb" id="edAp">APLICAR AL JUEGO</div><div class="e_eb e_g" id="edEx">EXPORTAR</div><div class="e_eb e_g" id="edDl">DESCARGAR</div></div><div id="edL"></div><div id="edR"></div><div id="edS"></div></section>
+<section id="dirv" class="screen sub"><div id="dirvBody" style="position:absolute;left:0;top:130px;width:100%;display:flex;justify-content:center;gap:16px;align-items:stretch;color:#fff"></div></section><section id="dis" class="screen sub"><div id="dsBody"></div></section><section id="ajus" class="screen sub"><div class="card"><div id="bkL"></div><p id="ajS" class="ajs"></p><input type="file" id="impF" multiple style="display:none"></div></section><section id="dbed" class="screen sub"><div id="edT"><div class="e_eb" id="edAp">APLICAR AL JUEGO</div><div class="e_eb e_g" id="edEx">EXPORTAR</div><div class="e_eb e_g" id="edDl">DESCARGAR</div></div><div id="edL"></div><div id="edR"></div><div id="edS"></div></section>
 <section id="ph" class="screen sub"><div class="card"><h2 id="phT"></h2><p id="phP"></p></div></section>
 
 <div id="brModal"></div>
@@ -1699,7 +1713,7 @@ html,body{width:100%;height:100%;background:#020726;overflow:hidden;font-family:
 <div id="modal"><div class="box"><h3>Eliminar partida</h3><p id="mTxt"></p><div class="row"><div class="b" id="mNo">Cancelar</div><div class="b red" id="mYes">Eliminar</div></div></div></div>
 <div id="troMod"><div class="bx"><div class="hd"><span id="troIc"></span><span id="troT"></span><span class="x" id="troX">&times;</span></div><div class="ls" id="troLs"></div></div></div>
 <div id="sm"></div>
-<div id="fich"></div><div id="mfich"></div>
+<div id="fich"></div><div id="dirm"></div><div id="mfich"></div>
 <div id="ctl"></div>
 <div id="toast"></div>
 <input type="file" id="file" accept=".json,application/json" style="display:none">
@@ -5600,6 +5614,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     asi:{blue:1,hub:1,bk:1,league:1,t:'Asistencias'},
     ajus:{t:'Ajustes (Base de datos)'},
     dis:{t:'Diseño de personajes'},
+    dirv:{blue:1,hub:1,bk:1,bux:1,t:'Directiva'},
     dbed:{t:'Editor de base de datos'},
     ph:{}
   };
@@ -5651,6 +5666,8 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     if(id==='std')renderStd();
     if(id==='tro')renderTro(S.team);
     if(id==='hub'){var sl=$('hubBody').scrollLeft,keep=S.fromSal;S.fromSal=0;renderHub(S.career||S.team);var k2=S.hubKeep;S.hubKeep=0;$('hubBody').scrollLeft=keep?sl:(k2?(S.hubSL||0):0);}
+    if(id==='dirv')dirRender();
+    if(id==='hub')setTimeout(dirCheck,450);
     if(id==='sal')renderSal(S.career||S.team);
     if(id==='oj')renderOj();
     if(id==='roles')renderRoles();
@@ -6526,7 +6543,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     var f=this.files&&this.files[0];if(!f||pendingImp<0)return;
     var r=new FileReader(),k=pendingImp;
     r.onload=function(){try{var o=JSON.parse(r.result),s=o&&o.save;if(!s||typeof s.club!=='string')throw 0;
-      saves[k]={club:s.club,ci:s.ci,seen:s.seen?1:0,money:s.money,kit:s.kit||0,sold:s.sold||[],bought:s.bought||[],loan:(s.loan||[]).filter(function(l){return typeof l==='object';}),color:s.color||'#25b5c5',year:+s.year||1,season:String(s.season||'2026/27'),week:+s.week||1,res:s.res||[]};
+      saves[k]={club:s.club,ci:s.ci,seen:s.seen?1:0,money:s.money,kit:s.kit||0,sold:s.sold||[],bought:s.bought||[],loan:(s.loan||[]).filter(function(l){return typeof l==='object';}),color:s.color||'#25b5c5',year:+s.year||1,season:String(s.season||'2026/27'),week:+s.week||1,res:s.res||[],dir:s.dir||null};
       persist();renderList();toast('Partida importada');}catch(e){toast('Archivo no válido');}};
     r.readAsText(f);pendingImp=-1;
   };
@@ -6677,7 +6694,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
   }
   document.addEventListener('click',function(e){
     var el=e.target&&e.target.nodeType===1?e.target:null;
-    if(!el||FICHA_NO[cur]||el.closest('#mfich,#fich,#trm'))return;
+    if(!el||FICHA_NO[cur]||el.closest('#mfich,#fich,#trm,#dirm'))return;
     var t=fichaClub(el);if(!t)return;
     e.stopPropagation();e.preventDefault();
     var sc=[];[].forEach.call(document.querySelectorAll('.screen.on, .screen.on *'),function(n){if(n.scrollTop||n.scrollLeft)sc.push([n.id,n,n.scrollTop,n.scrollLeft]);});
@@ -6930,7 +6947,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     rows.forEach(function(r){var u=r[1]==='pc'?'%':'';h+='<div class="gr"><span>'+r[0]+'</span><span>'+T[r[1]]+u+'</span><span>'+K[r[1]]+u+'</span></div>';});
     h+='<div class="gr sep"><span>Diferencia de goles</span><span>'+(T.F-T.C>0?'+':'')+(T.F-T.C)+'</span><span>'+(K.F-K.C>0?'+':'')+(K.F-K.C)+'</span></div>';
     h+='<div class="gr"><span>Títulos ganados</span><span>'+titS+'</span><span>'+tit.length+'</span></div>';
-    h+='<div class="gr"><span>Clubes dirigidos</span><span>-</span><span>1</span></div>';
+    h+='<div class="gr"><span>Clubes dirigidos</span><span>-</span><span>'+((sv.dir&&sv.dir.clubes)||1)+'</span></div>';
     $('mgrBody').innerHTML=h;
   }
   $('tabEst').onclick=function(){var t0=S.team;if(!t0)return;S.estT=t0;$('tmHead').innerHTML='<div class="cr">'+(t0.sq?clubCrest(t0.sq.id,52):badge(t0,58))+'</div><div class="nm">'+esc(abr(t0.name))+'</div>';go('est');};
@@ -7038,7 +7055,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     h+='<div class="kt" style="left:130px">'+mfShirt(k1)+'</div><div class="kt" style="left:926px;animation-delay:.55s">'+mfShirt(k2)+'</div>';
     h+='<div class="mn l">'+mfMan(PR,c1,c2,'r')+'</div><div class="mn r">'+mfMan(M.av,c1,c2,'l')+'</div>';
     h+='<svg class="hs" viewBox="0 0 100 56" width="100" height="56"><g stroke="#141414" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16q18-10 34-4l22 8q12 8 6 18l-20 10q-18 4-30-6L6 38z" fill="'+PR.piel+'"/><path d="M94 16q-18-10-34-4L36 22q-4 10 8 10l14-4 22 16 14-6z" fill="'+M.av.piel+'"/><path d="M58 28l20 16q-2 9-12 5L50 38M66 49q-4 6-12 1l-10-8" fill="'+M.av.piel+'"/></g></svg>';
-    h+='<div class="band" style="border-color:'+c1+'"><small>FICHAJE OFICIAL</small><b>'+esc(full)+'</b><span>Nuevo entrenador de '+esc(t.name)+' &middot; Temporada 2026/27</span></div>';
+    h+='<div class="band" style="border-color:'+c1+'"><small>FICHAJE OFICIAL</small><b>'+esc(full)+'</b><span>Nuevo entrenador de '+esc(t.name)+' &middot; Temporada '+esc((S.slot>=0&&saves[S.slot]&&saves[S.slot].season)||'2026/27')+'</span></div>';
     for(i=0;i<34;i++)h+='<i class="cf" style="left:'+Math.round(Math.random()*1266)+'px;background:'+[c1,c2,'#f4d03f'][i%3]+';animation-delay:'+(3+Math.random()*3).toFixed(2)+'s"></i>';
     [1.9,2.15,2.7,3.4,4.2].forEach(function(d){h+='<i class="fl" style="animation-delay:'+d+'s"></i>';});
     el.innerHTML=h;el.className='on';
@@ -11072,7 +11089,9 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
   }
   function nextSeason(){
     var sv=S.slot>=0&&saves[S.slot];if(!sv)return;
+    var dirA=null;try{dirA=dirAntesFin();}catch(e){}
     lgSeasonEnd(sv);
+    try{dirFin(dirA);}catch(e){}
     var a=(parseInt(sv.season,10)||2026)+1;
     sv.season=a+'/'+('0'+((a+1)%100)).slice(-2);
     sv.year=(sv.year||1)+1;sv.euRec=null;
@@ -11731,6 +11750,154 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     [['Fichajes',1,1],['sal',2,1],['Noticias & Fichajes','3 / span 2',1],['Estadio','1 / span 2',2],['Leyendas',3,2],['Estad. entrenador',4,2]],
     [['Liga','1 / span 2',1],['Sala de trofeos','3 / span 2',1],['Ligas del mundo','1 / span 2',2],['Coeficientes','3 / span 2',2]]
   ];
+  /* ===== Directiva (fase 1): objetivo y confianza, calculados con los resultados oficiales de la temporada ===== */
+  function dirInfo(){
+    var t=S.career||S.team,sv=(S.slot>=0&&saves[S.slot])||{},se=sv.season||'2026/27',
+      R=(sv.res||[]).slice((sv.dir&&sv.dir.desde)||0).filter(function(q){return q.n!=='Amistoso'&&(q.s||'2026/27')===se&&(q.h===t.name||q.a===t.name);}),
+      L=listOf(t).slice().sort(function(a,b){return b.avg-a.avg;}),n=L.length,idx=0,i,res=0,last=[];
+    for(i=0;i<n;i++)if(L[i].name===t.name)idx=i;
+    var p=idx/n,meta=idx<2?1:p<.3?Math.max(2,Math.ceil(n*.3)):p<.55?Math.ceil(n/2):Math.max(1,n-3);
+    R.forEach(function(q){var d=difRes(q)*(q.h===t.name?1:-1);res+=d>0?5:d<0?-6:-1;last.push(d>0?'V':d<0?'D':'E');});
+    var T=tableOf(t),pos=0,jug=R.filter(function(q){return q.r!=null;}).length;
+    for(i=0;i<T.length;i++)if(T[i].t.name===t.name)pos=i+1;
+    var tab=jug>=3&&pos?Math.max(-20,Math.min(20,Math.round((meta-pos)*2.5))):0,bonus=(sv.dir&&sv.dir.bs===se&&sv.dir.bonus)||0,v=Math.max(0,Math.min(100,60+res+tab+bonus));
+    var E=v>=80?['Encantada','#2fc46a','El presidente respalda totalmente tu proyecto.']:v>=60?['Satisfecha','#9ad23a','La directiva confía en tu trabajo.']:v>=40?['Expectante','#f4c20d','La directiva espera mejores resultados.']:v>=20?['Preocupada','#f08a24','Necesitas reaccionar pronto.']:['Al límite','#e0412a','Tu puesto está en el aire.'];
+    return {R:R,se:se,t:t,v:v,e:E,meta:meta,pos:jug?pos:0,res:res,tab:tab,last:last.slice(-5)};
+  }
+  function dirBar(d){return '<div style="height:12px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden"><div style="height:100%;width:'+d.v+'%;background:'+d.e[1]+'"></div></div>';}
+  function dirRender(){
+    var d=dirInfo(),sg=function(x){return (x>0?'+':'')+x;},fila=function(a,b){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid rgba(255,255,255,.14)"><span>'+a+'</span><b>'+b+'</b></div>';};
+    var box='background:#42427a;border-radius:3px;padding:16px 22px;box-sizing:border-box;font-size:18px';
+    var pr=mfPres(d.t.name),cara=PFV.svg({piel:pr.piel,pelo:pr.pelo,peloColor:pr.colorPelo,puntas:null,mechaColor:null,barba:pr.barba,barbaColor:null,ojosColor:pr.ojos,cejasColor:null,camiseta:'#252a40',camiseta2:null},d.v>=60?'contento':d.v>=40?'normal':d.v>=20?'serio':'triste',200,null);
+    $('dirvBody').innerHTML='<div style="'+box+';width:290px;text-align:center">'+cara+'<div style="margin-top:8px">El presidente</div><div style="font-size:15px;margin-top:10px;opacity:.85">'+d.e[2]+'</div></div>'
+      +'<div style="'+box+';width:760px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Confianza: <b style="color:'+d.e[1]+'">'+d.e[0]+'</b></span><b>'+d.v+'%</b></div>'+dirBar(d)
+      +'<div style="margin:16px 0 10px"><small style="opacity:.75">OBJETIVO DE LA TEMPORADA</small><br><b style="font-size:22px">'+esc(objOf(d.t))+'</b></div>'
+      +fila('Posición esperada',d.meta+'º o mejor')+fila('Posición actual',d.pos?d.pos+'º':'Sin partidos de liga')+fila('Efecto de los resultados',sg(d.res))+fila('Efecto de la clasificación',sg(d.tab))+fila('Últimos partidos',d.last.join(' ')||'-')+dirUlt(d,fila)+'</div>';
+  }
+  function dirPts(d,u){var R=d.R.slice(u.n0),p=0;R.slice(0,4).forEach(function(q){var x=difRes(q)*(q.h===d.t.name?1:-1);p+=x>0?3:x<0?0:1;});return {p:p,j:Math.min(4,R.length)};}
+  function dirUlt(d,fila){var sv=S.slot>=0&&saves[S.slot],u=sv&&sv.dir&&sv.dir.ult;if(!u||u.se!==d.se)return '';var x=dirPts(d,u);return fila('<span style="color:#ff8a70">Ultimátum: 5 puntos en 4 partidos</span>',x.p+' pts · '+x.j+'/4');}
+  /* aviso emergente al estilo del juego: tarjeta clara, título y botón de confirmar */
+  function dirMsg(titulo,texto,col,luego){
+    var el=$('dirm'),mano=col==='#e0412a'?' style="transform:rotate(180deg)"':'';
+    el.innerHTML='<div class="bx"><svg class="mano" viewBox="0 0 64 56" width="84" height="74"'+mano+'><rect x="48" y="20" width="13" height="32" rx="2" fill="#46606e"/><rect x="44" y="23" width="6" height="26" fill="#e8e8ee"/><path d="M4 30q0-8 10-8h8L18 8q1-8 8-6l12 20h8v28H18Q8 50 6 42z" fill="#f5b471"/></svg><h3 style="color:'+(col==='#e0412a'?'#b3261a':'#1f1060')+'">'+titulo.toUpperCase()+'</h3><p>'+texto+'</p><button class="si"><svg width="40" height="32" viewBox="0 0 40 32"><path d="M5 17l10 10L35 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+    el.className='on';
+    el.querySelector('.si').onclick=function(){el.className='';el.innerHTML='';if(luego)luego();};
+  }
+  function dirTipo(t){var o=objOf(t);return /Ganar la liga/.test(o)?'liga':/europeas|ascenso/.test(o)?'alto':/mitad alta/.test(o)?'medio':'bajo';}
+  /* paciencia durante la temporada según el tamaño del objetivo */
+  function dirExig(t){var k=dirTipo(t);return k==='liga'||k==='alto'?{av:45,ul:30,pts:7}:k==='medio'?{av:35,ul:20,pts:5}:{av:30,ul:15,pts:4};}
+  function dirPts(d,u){var R=d.R.slice(u.n0),p=0;R.slice(0,4).forEach(function(q){var x=difRes(q)*(q.h===d.t.name?1:-1);p+=x>0?3:x<0?0:1;});return {p:p,j:Math.min(4,R.length)};}
+  function dirUlt(d,fila){var sv=S.slot>=0&&saves[S.slot],D=sv&&sv.dir||{},u=D.ult,h=D.strikes?fila('Oportunidades gastadas',D.strikes):'';if(!u||u.se!==d.se)return h;var x=dirPts(d,u);return h+fila('<span style="color:#ff8a70">Ultimátum: '+(u.need||5)+' puntos en 4 partidos</span>',x.p+' pts · '+x.j+'/4');}
+  /* avisos, ultimátum, despido y ofertas: se revisa al volver a la pantalla principal */
+  function dirCheck(){
+    var sv=S.slot>=0&&saves[S.slot],t=S.career;if(!sv||!t||t.nat||cur!=='hub'||$('dirm').className==='on'||$('mfich').className==='on')return;
+    var D=sv.dir=sv.dir||{};
+    if(D.fired){dirFired();return;}
+    var d=dirInfo(),E=dirExig(t);
+    if(D.bs!==d.se){D.bs=d.se;D.bonus=0;D.warn=0;D.ult=null;persist();d=dirInfo();}
+    if(D.fin){var F=D.fin;D.fin=null;persist();dirMsg(F.t,F.x,F.c,F.of?function(){dirMejores(d.v>=0,'fin');}:null);return;}
+    if(D.ult){
+      var x=dirPts(d,D.ult),need=D.ult.need||5;
+      if(x.p>=need){D.ult=null;D.bonus=(D.bonus||0)+25;D.warn=0;persist();hubLayout();dirMsg('Ultimátum superado','Has cumplido. La directiva vuelve a darte margen.','#2fc46a');}
+      else if(x.p+(4-x.j)*3<need){D.ult=null;D.fired=1;persist();dirFired();}
+      return;
+    }
+    if(d.R.length<4)return;
+    if(d.v<E.ul){D.ult={n0:d.R.length,se:d.se,need:E.pts};D.warn=1;persist();dirMsg('Ultimátum','El presidente exige al menos '+E.pts+' puntos en los próximos 4 partidos. Si no los consigues, serás despedido.','#e0412a');}
+    else if(d.v<E.av&&!D.warn){D.warn=1;persist();dirMsg('Aviso del presidente','La confianza está bajando. Necesitamos mejores resultados.','#e0412a');}
+    else{
+      if(d.v>=E.av+10&&D.warn){D.warn=0;persist();}
+      var w=S.week||1;
+      if(w>=20&&w<=30&&d.v>=70&&D.of!==d.se){D.of=d.se;persist();dirMejores(d.v>=85||(sv.year||1)>1,'medio');}
+    }
+  }
+  /* fin de temporada: oportunidades según el objetivo. Se llama antes y después de ascensos y descensos */
+  function dirAntesFin(){
+    var sv=S.slot>=0&&saves[S.slot],t=S.career;if(!sv||!t||t.nat)return null;
+    var d=dirInfo(),jug=d.R.filter(function(q){return q.r!=null;}).length;
+    return jug<3||!d.pos?null:{pos:d.pos,meta:d.meta,tipo:dirTipo(t),d:t.d,v:d.v,obj:objOf(t)};
+  }
+  function dirFin(A){
+    var sv=S.slot>=0&&saves[S.slot];if(!A||!sv||!S.career)return;
+    var D=sv.dir=sv.dir||{};if(D.fired)return;
+    var baja=S.career.d>A.d,sube=S.career.d<A.d,ok=!baja&&(sube||A.pos<=A.meta),dif=A.pos-A.meta,max=1,ya=false;
+    D.ult=null;D.warn=0;
+    if(ok){D.strikes=0;D.fin={t:'Objetivo cumplido',x:'Has terminado '+A.pos+'º. La directiva te renueva la confianza.',c:'#2fc46a',of:A.v>=70?1:0};return;}
+    if(A.tipo==='liga')ya=A.pos>3;
+    else if(A.tipo==='alto')ya=dif>4;
+    else if(A.tipo==='medio')max=dif<=5?2:1;
+    else max=baja?1:2;
+    D.strikes=(D.strikes||0)+1;
+    if(ya||D.strikes>max){D.fired=1;D.strikes=0;return;}
+    D.fin={t:'Otra oportunidad',x:(baja?'El equipo ha descendido, pero la directiva confía en que lo devuelvas arriba.':'Has terminado '+A.pos+'º y no has cumplido el objetivo. La directiva te da otra oportunidad.')+(D.strikes>=max?' Es la última.':''),c:'#1f1060'};
+  }
+  function dirClubes(fuera){
+    var t=S.career,ci0=t.ci!=null?t.ci:S.country,L=[];
+    CTRY.forEach(function(c,ci){if(ci!==ci0&&!fuera)return;clubsOf(ci).forEach(function(dv){dv.forEach(function(q){if(q.sq&&q.name!==t.name){if(q.ci==null)q.ci=ci;L.push(q);}});});});
+    return L;
+  }
+  function dirOfertas(){
+    var t=S.career,L=dirClubes(false),sv=saves[S.slot];
+    var peor=L.filter(function(c){return c.avg<t.avg-1;}).sort(function(a,b){return b.avg-a.avg;});
+    if(peor.length<3)peor=L.sort(function(a,b){return a.avg-b.avg;});
+    var i=hash(t.name+'|'+(sv.season||'')+'|'+(S.week||1))%Math.max(1,Math.min(5,peor.length-2));
+    return peor.slice(i,i+3);
+  }
+  /* ofertas de clubes mejores: se pueden rechazar */
+  function dirMejores(fuera,cuando){
+    var t=S.career,sv=saves[S.slot];
+    function sirve(c){return c.avg>t.avg&&c.avg<=t.avg+8;}
+    var L=dirClubes(false).filter(sirve),X=fuera?dirClubes(true).filter(function(c){return sirve(c)&&c.ci!==(t.ci!=null?t.ci:S.country);}):[],O=[],h=hash(t.name+'|'+(sv.season||'')+cuando);
+    if(L.length)O.push(L[h%L.length]);
+    if(X.length)O.push(X[(h>>>3)%X.length]);else if(L.length>1)O.push(L[(h+1)%L.length]);
+    if(!O.length)return;
+    dirMsg('Ofertas de trabajo','Hay nuevas ofertas de trabajo disponibles.','#1f1060',function(){dirPantalla(O,true);});
+  }
+  function dirFired(){
+    var O=dirOfertas();
+    dirMsg('Has sido despedido','La directiva ha decidido prescindir de ti. Hay clubes que quieren contratarte.','#e0412a',function(){dirPantalla(O,false);});
+  }
+  /* pantalla de ofertas, igual que la de elegir club al empezar */
+  function dirPantalla(O,rechazar){
+    S.job={O:O,r:rechazar};
+    var h=rechazar?'<div class="oc job" data-rech="1"><div class="t">RECHAZAR OFERTAS</div><div class="tx">Continuar con mi equipo</div></div>':'';
+    O.forEach(function(c,i){
+      c.idx=i;var T=tableOf(c),p=0,k;for(k=0;k<T.length;k++)if(T[k].t.name===c.name)p=k+1;
+      h+=offerCard(c).replace('class="oc"','class="oc job"').replace('data-offer="','data-job="').replace(/<\/div><\/div>$/,(p?' (#'+p+')':'')+'</div><div class="ob"><small>OBJETIVO</small>'+esc(objOf(c))+'</div></div>');
+    });
+    go('offers');$('oin').innerHTML=h;$('ocards').scrollLeft=0;
+  }
+  function dirFichar(c){
+    var i=S.slot,sv=saves[i];
+    ['money','bought','loan','sold','tac','dors','yel','susp','fit','trn','can','cantl','inj','oj','ojk','af','kit','stdL','stdL0','seen'].forEach(function(k){delete sv[k];});
+    sv.club=c.name;sv.ci=c.ci!=null?c.ci:sv.ci;sv.color=c.color||sv.color;
+    var v=sv.dir||{};sv.dir={desde:(sv.res||[]).length,clubes:(v.clubes||1)+1,of:sv.season||'2026/27'};persist();
+    /* se recarga para que las plantillas vuelvan limpias y la partida se abra ya con el club nuevo */
+    showMgrFich(c,function(){try{localStorage.setItem('golazo_open',String(i));}catch(x){}location.reload();});
+  }
+  $('oin').addEventListener('click',function(e){
+    var el=e.target.closest('.oc.job');if(!el||!S.job)return;
+    e.stopImmediatePropagation();
+    var J=S.job,sv=saves[S.slot];sv.dir=sv.dir||{};
+    if(el.hasAttribute('data-rech')){S.job=null;sv.dir.bonus=(sv.dir.bonus||0)+5;persist();reset('hub');toast('La directiva agradece tu compromiso');return;}
+    var c=J.O[+el.getAttribute('data-job')];if(!c)return;
+    S.job=null;dirFichar(c);
+  },true);
+  /* mini clasificación: tu puesto y los rivales de alrededor */
+  function miniClas(){
+    var hg=$('hg'),t=S.career,liga=hg.querySelector('.cd[data-hub="Liga"]');if(!liga)return;
+    /* copia exacta de la tarjeta de liga de Competiciones */
+    var c=liga.cloneNode(true);c.setAttribute('data-hub','MiniClas');c.style.display='';c.style.gridColumn='4';c.style.gridRow='2';
+    c.onclick=function(e){e.stopPropagation();S.wl=null;S.cmpB=null;go('clas');};
+    hg.appendChild(c);
+  }
+  function dirCard(){
+    var hg=$('hg'),d=dirInfo(),w=document.createElement('div');
+    w.innerHTML=hcard('Directiva','<div style="font-size:15px;margin-bottom:10px">'+d.e[0]+' · '+d.v+'%</div>'+dirBar(d),{sm:1});
+    var c=w.firstChild;c.style.gridColumn='4';c.style.gridRow='1';
+    c.onclick=function(e){e.stopPropagation();dirRender();go('dirv');};
+    hg.appendChild(c);
+  }
   function hubLayout(){
     var hg=$('hg'),bar=$('hubTabs');if(!hg||!bar)return;
     var tab=Math.max(0,Math.min(3,S.hubTab|0)),pool={};
@@ -11748,6 +11915,10 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
       c.style.display='';c.style.gridColumn=x[1];c.style.gridRow=x[2];
       hg.appendChild(c);
     });
+    var vieja=hg.querySelector('.cd[data-hub="Directiva"]');if(vieja)vieja.remove();
+    vieja=hg.querySelector('.cd[data-hub="MiniClas"]');if(vieja)vieja.remove();
+    if(tab===0&&S.career&&!S.career.nat){var ej=pool['Estad. jugadores'];if(ej)ej.style.gridColumn='3';miniClas();}
+    if(tab===2&&S.career&&!S.career.nat){var nt=pool['Noticias & Fichajes'];if(nt)nt.style.gridColumn='3';dirCard();}
   }
   $('hubTabs').addEventListener('click',function(e){
     var t=e.target.closest('[data-htab]');if(!t)return;
