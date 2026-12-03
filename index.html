@@ -466,7 +466,17 @@ html,body{width:100%;height:100%;background:#020726;overflow:hidden;font-family:
 .htab svg{width:24px;height:24px;flex:none;opacity:.62}
 .htab:hover{background:rgba(255,255,255,.05)}
 .htab.on{background:linear-gradient(#25399a,#0b1e8f);color:#fff;box-shadow:inset 0 3px 0 #ffd400}
+.htab{position:relative;transition:transform .08s,background .12s}
+.htab:active{transform:scale(.96)}
+.htab>*{position:relative;z-index:1}
+.htab.on.mov{background:#42427a;box-shadow:none}
+.hind{position:absolute;background:#6a6aa8;box-shadow:inset 0 4px 0 #ffd400;border-radius:3px;pointer-events:none}
 .htab.on svg{color:#ffd400;opacity:1}
+:has(>.htab){box-sizing:border-box;padding:0 70px 6px;gap:6px;background:transparent!important;border:0!important;box-shadow:none!important}
+.htab{background:#42427a;border:0;border-radius:3px;color:#fff}
+.htab svg{opacity:.9}
+.htab:hover{background:#4c4c86}
+.htab.on{background:#6a6aa8;color:#fff;box-shadow:inset 0 4px 0 #ffd400}
 .hw{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;min-height:0}
 .hw .cd.wd{grid-column:1/span 2}
 .hc{display:flex;flex-direction:column;gap:16px;min-height:0}
@@ -4515,6 +4525,9 @@ window.__BOOT=function(){
   function crest(c1, c2, size){ return escudoSVG('ribera', size, c1, c2); }
   /* Escudo de un club: el filial usa el del primer equipo con una insignia B */
   function clubCrest(key, size, filial){
+    return String(clubCrest0(key, size, filial)).replace(/^\s*<([a-z]+)/i, '<$1 data-club="'+String(key).replace(/"/g,'&quot;')+'"');
+  }
+  function clubCrest0(key, size, filial){
     var c = CLUBES_EXT[key] || CLUBES_EXT.ribera, base = (c.base && CLUBES_EXT[c.base]) || c, svg;
     svg = escudoSVG(key, size);
     if(c.logo) svg = svg.replace('<svg class="crest"','<svg class="crest" style="display:none"');
@@ -6426,7 +6439,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
   });
 
   function go(id){if(cur==='hub'&&id!=='hub'){try{S.hubSL=$('hubBody').scrollLeft;S.hubKeep=1;}catch(e){}}if(cur!==id)hist.push(cur);cur=id;apply(id);}
-  function back(){if(cur==='clas'&&S.wl&&S.wl.view&&S.wl.view!=='paises'&&hist[hist.length-1]!=='comp'){S.wl.view='paises';S.wl.tab='liga';$('clasBody').scrollTop=0;renderWorld();return;}var pv=cur;cur=hist.length?hist.pop():'menu';while(cur===pv&&hist.length)cur=hist.pop();if(cur==='hub')S.wl=null;if(S.rival&&cur==='hub'){S.rival=0;if(S.career)S.team=S.career;}apply(cur);}
+  function back(){if(cur==='team'&&FICHA_RET&&hist[hist.length-1]===FICHA_RET.from){var fr=FICHA_RET;FICHA_RET=null;cur=hist.pop();S.team=fr.team;S.rival=fr.rival;S.viewClub=fr.view;apply(cur);fichaBack(fr);return;}if(cur==='clas'&&S.wl&&S.wl.view&&S.wl.view!=='paises'&&hist[hist.length-1]!=='comp'){S.wl.view='paises';S.wl.tab='liga';$('clasBody').scrollTop=0;renderWorld();return;}var pv=cur;cur=hist.length?hist.pop():'menu';while(cur===pv&&hist.length)cur=hist.pop();if(cur==='hub')S.wl=null;if(S.rival&&cur==='hub'){S.rival=0;if(S.career)S.team=S.career;}apply(cur);}
   function reset(id){hist=[];cur=id;if(id==='hub'){S.evt=null;S.evq=[];S.cmpB=null;}if(S.rival){S.rival=0;if(S.career)S.team=S.career;}apply(id);}
   function placeholder(title,text){$('phT').textContent=title;$('phP').textContent=text||'Pantalla pendiente de construir.';go('ph');}
 
@@ -6638,6 +6651,29 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     if(!t)return '';
     return 'DEF: '+t.def+' MED: '+t.med+' ATA: '+t.ata+' &nbsp;'+goldStars(t.st,24);
   }
+  /* ===== Ficha de club desde cualquier pantalla: escudo (siempre) o nombre (en listas de solo lectura) ===== */
+  var FICHA_NO={menu:1,play:1,pack:1,type:1,conf:1,country:1,teams:1,offers:1,team:1,tro:1,est:1,mv:1,dis:1,dbed:1,ajus:1,ph:1},FICHA_RET=null;
+  function fichaClub(el){
+    var key=null,nm=null,c=el.closest('[data-club]'),d=el.closest('[data-tm]'),found=null;
+    if(c)key=c.getAttribute('data-club');
+    if(d)nm=d.getAttribute('data-tm');
+    if(!c&&!d&&el.closest('#mtBody,#rsBody,#clasBody,#golBody,#asiBody')&&!el.children.length)nm=(el.textContent||'').trim();
+    if(!key&&!nm)return null;
+    CTRY.forEach(function(cy,ci){if(found)return;clubsOf(ci).forEach(function(dv){dv.forEach(function(t){if(!found&&t.sq&&((nm&&(t.name===nm||abr(t.name)===nm))||(key&&String(t.sq.id)===key)))found=t;});});});
+    return found;
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.nodeType===1?e.target:null;
+    if(!el||FICHA_NO[cur]||el.closest('#mfich,#fich,#trm'))return;
+    var t=fichaClub(el);if(!t)return;
+    e.stopPropagation();e.preventDefault();
+    var sc=[];[].forEach.call(document.querySelectorAll('.screen.on, .screen.on *'),function(n){if(n.scrollTop||n.scrollLeft)sc.push([n.id,n,n.scrollTop,n.scrollLeft]);});
+    FICHA_RET={from:cur,team:S.team,rival:S.rival,view:S.viewClub,sc:sc};
+    S.rival=1;S.viewClub=1;openTeam(t);
+  },true);
+  function fichaBack(r){
+    r.sc.forEach(function(q){var n=q[0]?$(q[0]):q[1];if(n){n.scrollTop=q[2];n.scrollLeft=q[3];}});
+  }
   function openTeam(t){
     S.team=t;
     var crest=t.sq?clubCrest(t.sq.id,52):badge(t,58);
@@ -6672,7 +6708,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     return h+'<div class="gb" style="left:672px;background:none;color:'+atCl(p.ovr)+'">'+p.ovr+'</div>'+pt+'</div>';
   }
   function renderTeam(t){
-    var sq=t.sq,cn=t.nat?t.conf:(CTRY[S.country]?CTRY[S.country].n:''),div=t.nat?'Selección':t.div;
+    var sq=t.sq,cn=t.nat?t.conf:((CTRY[t.ci!=null?t.ci:S.country]||{}).n||''),div=t.nat?'Selección':t.div;
     var code=t.flag,h='<div class="pn-row"><div class="pn l"><div class="fl">'+(code?flagSVG(code,34):'')+'<span>'+esc(cn)+' - '+esc(div)+'</span><span class="chv"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div>';
     if(sq)h+='<div>'+esc(sq.es)+' ('+sq.af.toLocaleString('es-ES')+')</div><div>Fundado en: '+sq.fu+'</div><div>Títulos del club: '+sq.tt+'</div>';
     h+='</div><div class="pn r">';
@@ -6972,9 +7008,15 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
       barba:el(['ninguna','ninguna','ninguna','bigote','candado','barba','perilla']),ojos:el(['#2f6fb8','#2d6a4a','#5a3d1e','#3a2a1a','#8a8f98']),mood:el(['contento','contento','normal','euforico'])};
   }
   function mfFlag(c1,c2){return '<svg viewBox="0 0 90 520" width="90" height="520" preserveAspectRatio="none"><path d="M0 0h90q-30 130 0 260t-10 260H0z" fill="'+c1+'"/><path d="M18 0h16q-30 130 0 260t-10 260H8q30-130 0-260T18 0zM54 0h16q-30 130 0 260t-10 260H44q30-130 0-260T54 0z" fill="'+c2+'"/></svg>';}
+  /* segunda equipación bien distinta de la primera: lisa, en el segundo color; si se parece demasiado, blanca u oscura */
+  function mfAway(t){
+    var h=kitOf(t,0),a=h.t;
+    if(cDist(h.s,a)<120)a=cDist(h.s,'#f4f4f4')>150?'#f4f4f4':'#1c1d24';
+    return {s:a,t:h.s,sh:a,so:h.s,pat:'plain'};
+  }
   function showMgrFich(t,done){
     var el=$('mfich'),c1=(t.sq&&t.sq.c1)||t.color||'#25b5c5',c2=(t.sq&&t.sq.c2)||t.fg||'#ffffff',h='',i,t0=Date.now(),
-      M=misLoad(),full=(M.nom+' '+M.ape).trim()||'Nuevo entrenador',k1=kitOf(t,0),k2=kitOf(t,1),
+      M=misLoad(),full=(M.nom+' '+M.ape).trim()||'Nuevo entrenador',k1=kitOf(t,0),k2=mfAway(t),
       PR=mfPres(t.name);
     k1.id=1;k2.id=2;
     h+='<div class="wall"></div><div class="lt"></div>';
@@ -6998,7 +7040,7 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
     if(t.sq){if(!t.sq.xi0)t.sq.xi0=t.sq.xi.slice();t.sq.tac=null;t.sq.dors=null;t.sq.yel={};t.sq.susp={};t.sq.fit={};t.sq.trn=null;t.sq.cantl=null;t.sq.can=null;t.sq.xi=t.sq.xi0.slice();}
     S.career=t;S.seen=0;S.offFor=null;S.money=null;S.loans=[];S.kit=0;S.week=1;S.oj=null;S.hubKeep=0;S.hubSL=0;S.hubTab=0;
     startLoans(t);
-    showMgrFich(t,function(){showCtl(t,function(){setBlueHead(t);renderObj(t);reset('obj');});});
+    showMgrFich(t,function(){setBlueHead(t);renderObj(t);reset('obj');});
   }
   /* cesiones con las que arranca la partida: las de salida van a la lista de cedidos y las de entrada vuelven al acabar la temporada */
   function startLoans(t){
@@ -11669,8 +11711,22 @@ var PAL={"Ribera FC":{"t":[{"c":"Tercera División","a":"2006/07","n":"Campeón 
   $('hubTabs').addEventListener('click',function(e){
     var t=e.target.closest('[data-htab]');if(!t)return;
     var n=+t.getAttribute('data-htab');if(n===S.hubTab)return;
-    S.hubTab=n;renderHub(S.career||S.team);
+    var old=S.hubTab|0;S.hubTab=n;renderHub(S.career||S.team);hubAnim(old,n);
   });
+  /* cambio de pestaña: las tarjetas entran desde el lado hacia el que te mueves y el resaltado se desliza */
+  function hubAnim(o,n){
+    var bar=$('hubTabs'),tabs=bar.querySelectorAll('.htab'),a=tabs[o],b=tabs[n],dir=n>o?1:-1;
+    if(!b||!b.animate)return;
+    HUB_LAYOUT[n].forEach(function(x,i){
+      var c=[].filter.call($('hg').querySelectorAll('.cd'),function(q){return q.style.display!=='none';})[i];
+      if(c)c.animate([{opacity:0,translate:(34*dir)+'px 0'},{opacity:1,translate:'0 0'}],{duration:170,delay:i*25,easing:'ease-out',fill:'backwards'});
+    });
+    var g=document.createElement('i');g.className='hind';
+    g.style.cssText='left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px';
+    bar.appendChild(g);b.classList.add('mov');
+    var an=g.animate([{left:a.offsetLeft+'px',width:a.offsetWidth+'px'},{left:b.offsetLeft+'px',width:b.offsetWidth+'px'}],{duration:200,easing:'cubic-bezier(.3,.8,.3,1)'});
+    an.onfinish=an.oncancel=function(){g.remove();b.classList.remove('mov');};
+  }
   try{if(localStorage.getItem('golazo_next')==='edit'){localStorage.removeItem('golazo_next');hist=['menu'];cur='ajus';apply('ajus');edOpen();}}catch(e){}
   try{var gs=localStorage.getItem('golazo_slot');if(gs!==null)S.slot=+gs;}catch(e){}
   try{var gO=localStorage.getItem('golazo_open');if(gO!==null){localStorage.removeItem('golazo_open');setTimeout(function(){openSave(+gO);},0);}}catch(e){}
